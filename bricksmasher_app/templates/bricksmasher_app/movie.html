@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Movies</title>
+</head>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #008080;
+        margin: 0;
+        padding: 0;
+    }
+
+    .container {
+        width: 80%;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        padding: 10px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+
+    th {
+        background-color: #f2f2f2;
+    }
+
+    tr:hover {
+        background-color: #f5f5f5;
+    }
+
+    #error-message {
+        color: red;
+    }
+    a.home-link {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #0b3535;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: bold;
+    transition: background-color 0.3s ease;
+}
+
+    a.home-link:hover {
+        background-color: #45a049;
+    }
+
+
+
+</style>
+
+<body>
+
+<div class="container">
+    <!-- Your HTML content goes here -->
+
+    <div>
+	<a href="{% url 'home' %}"class="home-link">Home</a>
+	<h1>Manage Movies</h1>
+
+        <form id="new-movie-form">
+		{% csrf_token %}
+            <label for="title">New Movie Title:</label>
+            <input type="text" id="title" name="title">
+            <button type="submit">Add Movie</button>
+        </form>
+<h2> <b> <div id="error-message" class="hidden"></div> </b></h2>
+<br>
+<br>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>In Stock</th>
+                    <th>Checked Out</th>
+                    <th>Add</th>
+                    <th>Remove</th>
+                </tr>
+            </thead>
+            <tbody>
+		
+                {% for movie in movies %}
+                    <tr>
+                        <td>{{ movie.title }}</td>
+                        <td>{{ movie.in_stock }}</td>
+                        <td>{{ movie.checked_out }}</td>
+                        <td><button class="add-movie-btn" data-movie-id="{{ movie.id }}">+</button></td>
+                        <td><button class="remove-movie-btn" data-movie-id="{{ movie.id }}">-</button></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+<br>
+
+        
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script> <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            const errorMessage = $('#error-message');
+
+            // Handle adding a new movie
+            $('#new-movie-form').submit(function(event) {
+                event.preventDefault();
+                const title = $('#title').val().trim();
+                if (!title) {
+                    errorMessage.text("Invalid movie title");
+                    errorMessage.removeClass('hidden');
+                    return;
+                }
+                $.ajax({
+                    url: '/dbMovie/',
+                    type: 'POST',
+                    headers: {
+                        'X-CSRFToken': $('input[name=csrfmiddlewaretoken]').val(),
+                    },
+                    data: {
+                        action: 'new',
+                        title: title,
+                    },
+                    success: function(response) {
+                        if (response.error) {
+                            errorMessage.text(response.error);
+                            errorMessage.removeClass('hidden');
+                        } else {
+                            location.reload();
+                        }
+                    },
+                    error: function(response) {
+                        console.error(response);
+                        errorMessage.text("Movie Already Exists");
+                        errorMessage.removeClass('hidden');
+                    }
+                });
+            });
+
+            // Handle adding or removing a movie from stock
+            $('.add-movie-btn, .remove-movie-btn').click(function() {
+
+                const button = $(this);
+                const movieId = button.data('movie-id');
+                const action = button.hasClass('add-movie-btn') ? 'add' : 'remove';
+		
+                $.ajax({
+                    url: '/dbMovie/',
+                    type: 'POST',
+                    headers: {
+                        'X-CSRFToken': $('input[name=csrfmiddlewaretoken]').val(),
+                    },
+                    data: {
+                        action: action,
+                        movie_id: movieId,
+                    },
+                    success: function(response) {
+                        if (response.error) {
+                            errorMessage.text(response.error);
+                            errorMessage.removeClass('hidden');
+				
+                        } else {
+                            const row = button.closest('tr');
+                            row.find('td:nth-child(2)').text(response.in_stock);
+                            row.find('td:nth-child(3)').text(response.checked_out);
+                            errorMessage.addClass('hidden');
+				location.reload();
+                        }
+                    },
+                    error: function(response) {
+                        console.error(response);
+                        errorMessage.text("No Copies Available");
+                        errorMessage.removeClass('hidden');
+                    } 
+                });
+            });
+        });
+    </script>
+    </div>
+
+</body>
+</html>

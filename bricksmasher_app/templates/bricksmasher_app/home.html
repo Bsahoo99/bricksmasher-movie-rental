@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrickSmasher Project</title>
+    <style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background-color: #008080;
+        margin: 0;
+        padding: 0;
+    }
+
+    .container {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 50vh;
+    }
+
+    ul {
+        list-style-type: none;
+        padding: 0;
+    }
+
+    li {
+        display: inline;
+        margin: 0 10px;
+    }
+
+    a {
+        text-decoration: none;
+        color: #000;
+    }
+
+    a:hover {
+        color: #FFFFFF;
+    }
+</style>
+
+</head>
+<body>
+<div class="container">
+    <!-- Your HTML content goes here -->
+    <h1>BrickSmasher Rentals</h1>
+    <ul>
+        <li><a href="{% url 'account' %}">Create Account</a></li>
+        <li><a href="{% url 'movie' %}">Manage Movies</a></li>
+        <li><a href="{% url 'rent' %}">Rent/Return Movies</a></li>
+    </ul>
+    </div>
+</body>
+
+
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rent Movies</title>
+    <style>
+
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background-color: #008080;
+    }
+         a.home-link {
+        display: inline-block;
+        padding: 10px 20px;
+        background-color: #0c3838;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        font-weight: bold;
+        transition: background-color 0.3s ease;
+    }
+
+    a.home-link:hover {
+        background-color: #45a049;
+    }
+    </style>
+</head>
+<body>
+    <a href="/" class="home-link">Home</a>
+    <h1>Rent Movies</h1>
+    <form method="POST">
+	{% csrf_token %}
+        <input type="email" name="email" placeholder="Enter member email">
+        <button type="submit">Submit</button>
+    </form>
+    {% if user %}
+    <p>Member: {{ user.first_name }} {{ user.last_name }}</p>
+    <table>
+        <tr>
+            <th>Checked Out Movies</th>
+            <th>Return</th>
+        </tr>
+        {% for checkout in checkouts %}
+        <tr>
+            <td>{{ checkout.movie.title }}</td>
+            <td><button data-movie-id="{{ checkout.movie.id }}" data-user-id="{{ user.id}}" onclick="returnMovie(this)">Return</button></td>
+        </tr>
+        {% endfor %}
+    </table>
+    <br>
+    <table>
+        <tr>
+            <th>Available Movies</th>
+            <th>Rent</th>
+        </tr>
+        {% for movie in movies_in_stock %}
+        <tr>
+            <td>{{ movie.title }}</td>
+		{% csrf_token %}
+            <td><button data-movie-id="{{ movie.id }}" data-user-id="{{ user.id }}" onclick="rentMovie(this)">Rent</button></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+    <div id="message"></div>
+</body>
+<script>
+
+ 
+const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+function rentMovie(button) {
+
+    let movieId = button.getAttribute('data-movie-id');
+    let userId = button.getAttribute('data-user-id');
+
+    let payload = JSON.stringify({
+        user_id: userId, 
+        movie_id: movieId,
+        action: 'rent'
+    });
+
+    console.log("Sending payload:", payload); 
+    if (typeof csrftoken !== 'undefined') {
+        fetch('/dbRent/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken
+            },
+            body: payload
+        })
+        .then(res => res.json())
+        .then(data => {
+            let message = '';
+            if (data.error) {
+                message = data.error;
+            } else {
+                location.reload();
+            }
+            document.querySelector('#message').textContent = message;
+        }); 
+    } else {
+        console.error("csrftoken is not defined or accessible within the scope.");
+    }
+}
+
+function returnMovie(button) {
+    let movieId = button.getAttribute('data-movie-id');
+    let userId = button.getAttribute('data-user-id');
+
+    fetch('/dbRent/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+    		'X-CSRFToken': csrftoken
+        },
+        body: JSON.stringify({
+            movie_id: movieId,
+            user_id: userId,
+            action: 'return'
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        let message = '';
+        if (data.error) {
+            message = data.error;
+        } else {
+            location.reload();
+        }
+        document.querySelector('#message').textContent = message;
+    });
+}
+</script>
+</html>

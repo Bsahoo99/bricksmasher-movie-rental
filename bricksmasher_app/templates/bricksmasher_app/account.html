@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account</title>
+    <style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background-color: #008080;
+    }
+    .container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+    .form {
+        text-align: left;
+        background-color: white;
+        padding: 20px;
+        border-radius: 4px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    input[type="text"],
+    input[type="email"] {
+        width: 100%;
+        padding: 8px;
+        margin: 4px 0;
+        box-sizing: border-box;
+    }
+    input[type="submit"] {
+        background-color: #0daaee;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        cursor: pointer;
+        margin-top: 10%;
+        border-radius: 15px;
+    }
+    input[type="submit"]:hover {
+        background-color: #45a049;
+    }
+    .message {
+        color: red;
+        margin-top: 10px;
+    }
+    	a{
+	   display:flex;
+
+	}
+	#cra{
+    margin-right: 60px;
+    }
+
+
+     a.home-link {
+        display: inline-block;
+        padding: 10px 20px;
+        background-color: #fcfbfc;
+        color: rgb(0, 0, 0);
+        text-decoration: none;
+        border-radius: 5px;
+        font-weight: bold;
+        transition: background-color 0.3s ease;
+    }
+
+    a.home-link:hover {
+        background-color: #4a95ae;
+    }
+</style>
+
+</head>
+<body>
+<a href="{% url 'home' %}" class="home-link">Home</a>
+<div class="container">
+
+
+
+    <h1 id="cra">Create Account</h1>
+
+    <form action="{% url 'account' %}" method="post">
+        {% csrf_token %}
+        <label for="first_name">First Name:</label><br>
+        <input type="text" id="first_name" name="first_name" required><br>
+        <label for="last_name">Last Name:</label><br>
+        <input type="text" id="last_name" name="last_name" required><br>
+        <label for="email">Email:</label><br>
+        <input type="email" id="email" name="email" required><br>
+        <input type="submit" value="Create Account">
+    </form>
+    {% if message %}
+        <p class="message">{{ message }}</p>
+    {% endif %}
+    </div>
+</body>
+</html>
